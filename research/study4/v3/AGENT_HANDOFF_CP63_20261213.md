@@ -1,6 +1,11 @@
 # Study4 v3 跨电脑 / 下一位 AI 执行交接
 
-**交接时点：2026-12-13。目标是恢复并完成真实训练，不是重做计划，也不是保证学到的策略胜出。**
+**恢复审计时点：2026-12-13；材料于2026-12-14 00:16:49 UTC完成GitHub重新下载核验。目标是恢复并完成真实训练，不是重做计划，也不是保证学到的策略胜出。**
+
+**统一下载入口：[Study4 v3 CP63 完整迁移 Release](https://github.com/Shuboya1030/multiuseragent/releases/tag/study4-v3-cp63-handoff-20261213)。**
+原三个ZIP、恢复源码、后续完整实现/资源、真实诊断、移植验收、Qwen许可、manifest与SHA256SUMS共10项资产均已上传，
+并已实际从GitHub逐项重新下载、核对字节数和SHA。**63步没有丢，不需要回旧电脑找checkpoint。**
+下一位AI先看[跨平台最短操作与覆盖矩阵](CP63_RELEASE_QUICKSTART.md)，再按本文核对研究协议。
 
 > **先读这个结论：** 最高已验证、完整持久化的恢复点是 **sanity / seed41 / CP63**，
 > 保存状态为 `epoch=9, next_index=0, updates=63`。**没有 sanity RESULT，没有通过训练门，
@@ -10,12 +15,12 @@
 
 本文件与 [`CP63_HANDOFF_MANIFEST_20261213.json`](CP63_HANDOFF_MANIFEST_20261213.json)
 配套。manifest 提供可机读的大小、SHA256、冻结身份及位置类别；不包含私有 capability、
-账户凭据、内部镜像地址或个人绝对路径。**这两份文件不是完整训练发行包。**
+账户凭据、内部镜像地址或个人绝对路径。完整材料在上述Release资产中，不在这两份文档本身。
 
 ### 接手前 10 分钟：先做这 5 项
 
-1. **确认材料是否拿得到**：GitHub只有文档/早期代码，不含281MB CP63或完整恢复源码。
-   先看第6节owner最小交付清单；缺ZIP、receipt、源码闭包时停止训练，列出缺件。
+1. **下载Release而不只clone仓库**：第6节列出原三个ZIP及独立恢复/完整源码包；
+   按SHA256SUMS核验，再运行已验证的portable helper；无需向旧电脑另索checkpoint或源码。
 2. **只读核验身份**：按manifest核CP63/INPUTS/TOOLS整包及成员SHA、state9/0/63，
    并检查有无更高完整点。hash不符、同step多attempt未裁定时停止，见步骤A。
 3. **确认合规依赖来源**：下一电脑也不能绕公司PyPI禁令；没有获准mirror或精确离线wheel
@@ -34,16 +39,17 @@
 | 已批准 spec 提交 | `2c70abf6de9d6ce2b0e507d32b055651d2ccc56c` |
 | 冻结 spec | [精确提交中的 CONTROLLER_TRAINING_SPEC_v3.md](https://github.com/Shuboya1030/multiuseragent/blob/2c70abf6de9d6ce2b0e507d32b055651d2ccc56c/research/study4/v3/CONTROLLER_TRAINING_SPEC_v3.md)，Git blob为14,873 B / LF；冻结Windows快照15,124 B / CRLF，两个SHA分别列manifest |
 | 训练代码身份 | **不是一个已发布的训练实现 commit**；以 CP63 的 `BINDING.json`、INPUTS 的 `CODE_MANIFEST.json` 和兼容证明为准 |
-| 发布前实查 | 本地 HEAD 与实际远端该分支均为上述 `2c70...`；旧本地 tracking ref 的 “ahead 19” 是陈旧状态，不代表 19 个尚待发布提交 |
+| Release tag 身份 | 指向前次文档提交 `42e4e7242d4706f4d467e185b6c1fd3c4b0b822e`；后加实现以资产逐文件manifest标识，不冒充该commit的源码 |
 | 当前未提交内容 | 大量本地实现/结果及无关变更；不得 `git add .`、整体推送或清理这些变更 |
 
-**非常重要的可复现缺口：** 远端 spec 提交只跟踪 v3 的 spec、ASK audit 等早期文件，
-**没有**后来的 `controller/sft.py`、`controller/model.py`、receiver、CP63 恢复 preparer。
-冻结 SFT core 在本地 **INPUTS ZIP** 中，但 receiver/preparer 不在其中；后加的
+**源码分层非常重要：** 远端 spec 提交只跟踪 v3 的 spec、ASK audit 等早期文件；
+仅clone分支不能替代下载Release。冻结 SFT core 在原字节 **INPUTS ZIP** 中，
+receiver/preparer全闭包在独立 **PORTABLE_RECOVERY_SOURCE_V2.zip** 中；后加的
 `controller/grpo.py`、`final_runtime.py`、`final_executor.py`、`final_npc.py`、
-`prompted_controller.py` **也不在 INPUTS 中，当前仅本地未发布**。
-因此只 clone GitHub 再照抄命令不能立即恢复。先按第 6 节向材料 owner 取得缺失材料，
-或明确请求一次经审查的源码交付；不要自己猜写一个“等价训练器”。
+`prompted_controller.py` 等在 **IMPLEMENTATION_SNAPSHOT_20261213_V2.zip** 中，
+共135份Python源码及所需资源，含各自逐文件manifest。两种新增源码包与冻结INPUTS保持分离；
+**不要自己猜写“等价训练器”，也不要覆盖冻结core。**
+源码包内文档是发布前的历史快照；最终交付状态以本GitHub文档和实际Release为准。
 
 ## 2. 研究目的、版本与信息边界
 
@@ -73,7 +79,7 @@
 | LLM NPC（最终拟用） | 冻结 R1 scenario / protocol 下作答，所有 arms 相同 | 未批准 API 预算前不调用；语义释放不能靠字符串出现就伪认定 |
 | Oracle（仅监督/上界） | 用私有 DAG 产生 SFT labels、受控 recovery 状态和参考路径 | 不把它的私有最优信息注入普通 controller，不把它当可部署 baseline |
 | Evaluator / scorer | episode 结束后计算 T、R、成本/权限/浪费；私有审查与 controller 隔离 | 不把 evaluator 反馈当公开状态，不把“最终文字看似对”直接当全部审批已实际发出 |
-| 材料 owner（原执行会话/用户） | 交付原始 ZIP、receipts、未发布安全源码及可信 wheel 来源 | 不上传私有 cells/capability/凭据，不把 `/content` 或原电脑路径称永久材料地址 |
+| 材料 owner（原执行会话/用户） | CP63/源码/证据已在Release交付；仍需协助实际许可、可信wheel来源及私有notebook权限 | 不上传私有 cells/capability/凭据，不把 `/content` 或原电脑路径称永久材料地址 |
 
 ### 接口与时间语义
 
@@ -88,7 +94,7 @@ v3 action 为 `SELF / ASK / SUBMIT`，不是早期仅 `SELF / ASK` 的 pilot。
 
 Rule 环境一次 ASK 会记录稳定 request/reply IDs、发送，再读回复后更新 FACTS；
 最终 REST 适配中未读取的消息不得泄露，`read_messages` 应幂等，重读不重复收费。
-未发布 final runtime 的接口回归不等于已完成真实付费环境验证。
+已交付 final runtime 的CPU接口回归不等于已完成真实付费环境验证。
 所有对比须共享公开信息、工具、触发点、消息语义、horizon、guards 和 executor/NPC。
 
 硬 guards：同一人、无新 FACT 最多问 2 次；全 episode 最多 12 asks；
@@ -152,7 +158,7 @@ learned-sequential 终测路径。到 final freeze 前必须明确补齐设计�
 | P2 环境/labels | ≥98% task validation；Dev-new oracle completion≥90%；公开状态/拒绝/过时值/权限前置等回归；保留 split/hash | 已有生成与 CPU 工程证据，仍不是研究胜出；不要重生成来覆盖冻结包 |
 | Sanity / P3 前置 | 固定200 states 的 **action_accuracy、whom_top1、what_exact、what_F1 全≥.98**；实际保存/加载 forward 等价（rtol0/atol1e-5）；真实 `RESULT.json.gate_passed=true`、data lock 同一且持久 ACK | 只到 CP63；没有成功 RESULT；不准跳过 |
 | 正式 SFT | 各 seed41/42/43 三 epochs；Dev-new500完整 rule episodes；mean R≥.85×oracle R，whom_top1≥.85，asks/episode≤1.5×oracle；真实 reload通过、三份 RESULT | 未完成，不能称已三 seed 训练 |
-| GRPO 入场与 gate | 所有3个 SFT seed 门先通过；同 seed SFT 为初始/参考；新 Train rollouts；Dev-new 与 SFT 配对 bootstrap 95%CI 下界>0且差值>0、N_auth 不增 | 仅本地后续代码；未 GPU 验证/执行 |
+| GRPO 入场与 gate | 所有3个 SFT seed 门先通过；同 seed SFT 为初始/参考；新 Train rollouts；Dev-new 与 SFT 配对 bootstrap 95%CI 下界>0且差值>0、N_auth 不增 | 后续代码已交付且CPU契约通过；未 GPU 验证/执行 |
 | GRPO 监控 | 每100 updates及最后一步报告 R/T/asks/must recall/repeats/refusals/KL；asks=0 或>2×oracle 时保留 rollback 点并停止；当前入口默认1000步只是有界停止预算 | 未运行；不能承诺时长或收益 |
 | Final | 先冻结全部 policies/prompts/executor/NPC/tools/guards/scorer/split hashes；通过3seed SFT/RL；独立预算/hard cap及 once-only admission；同题每 arm3次，所有缺失/失败保留 | final runner/API预算/完整baseline与封存程序尚未完成；不能直接调用 |
 
@@ -176,8 +182,8 @@ C5：when-only / when+whom / full 消融。若未达标就报告未支持的 cla
 `model41/42/43`只是本次浏览器cell定位编号，重开页面可能改变；按cell marker、完整内容、
 对应预期SHA识别，不照编号误运行旧cell。
 
-**资源有时效：** 截至12/13父最后观察，A100仍连接但没有训练；
-闲置可能消耗现有额度，所有`/content`文件仍易失，不保证下次连接可用。
+**资源有时效：** 12/13较早观察为A100连接且无训练；**后续实际浏览器已显示断开连接**，
+当前GPU及`/content`是否仍可用未知。连接时闲置可能消耗现有额度，不能假定仍有A100或数据。
 原电脑18820本轮为有限24h服务，预计12/14约13:42 PST到期，
 应用/主机退出可能更早结束，**不是保证存活至该时刻**。
 跨电脑必须按步骤C新建本地服务/cap，不复用旧期限或cap，也不擅自删除已有runtime。
@@ -209,47 +215,56 @@ C5：when-only / when+whom / full 消融。若未达标就报告未支持的 cla
 7. 旧 CP70 `.part` 保留113,246,208B，不能计为完整点或续训起点。
    receiver重启会丢 pending内存；新70不保证与旧70一致，不盲续/覆盖。
 
-## 6. 重要 artifact：哪些已在 GitHub，哪些必须另交
+## 6. 重要 artifact：GitHub Release 已交付与明确排除项
 
 下表 SHA 均为文件原字节 SHA256；完整值、base8文件与关键源码身份见 companion manifest。
 位置代号不是可公网下载地址：
 
-- **G**：GitHub 精确提交/本次交接文档；需要仓库访问权限。
-- **L-FAST**：原 owner 本 session 的专用 fast receiver artifact 目录，仅本地，不是 GitHub。
+- **G**：GitHub 精确提交/本次交接文档。
+- **R**：上述公开GitHub Release，已实际重新下载并逐SHA验证，不再依赖旧电脑。
+- **R-DIAGNOSTICS**：Release诊断ZIP的`reports/`与`original-receipts/`。
+- **L-FAST**：原 owner 的历史本地目录；下表标R的材料已另有GitHub副本。
 - **L-V2**：原 owner 的 CP63 native GPU recovery V2 专用本地目录。
 - **L-SOURCE**：原 owner 此隔离 checkout 的未提交源码，不是 main checkout。
 - **C**：临时 Colab `/content`；runtime消失即可能丢失，不能作为交付成功标准。
 
-仓库公开不代表下面本地材料已获公开许可。私有cells、receipts中的敏感元数据、
-任何cap/凭据和未审查source仍须按许可私下交付，不随本doc发布。
+所有发布ZIP已逐成员审查，包括2个torch pickle opcode流和1个safetensors metadata头；
+未执行pickle。原始receipt经审查后原字节放入诊断包；需脱敏的报告采用新派生身份并记录原SHA。
+私有cells、cap、凭据、notebook ID、个人路径、旧API/预算日志、旧partial及base权重未发布。
 
 | 名称 / 用途 | Bytes | SHA256 | 位置与交付规则 |
 |---|---:|---|---|
 | `CONTROLLER_TRAINING_SPEC_v3.md` / Git权威协议原blob（LF） | 14,873 | `9ae3bee9b049db285b8094c87931d1eb8f353c803b5046ea31ee14184166610c` | G：上述2c70精确链接；INPUTS中的CRLF快照15,124B / `b90c5fc4e43bf433f34982b7cd4403bdd5bcce6ac945b6ffd1a008765f160831`，不要误认hash冲突 |
-| `checkpoint-0000063-export.zip` / adapter+heads+optimizer+scheduler+RNG+绑定，10个checksum成员 | 281,509,645 | `feeea0819fb3a521c76b6524d4dd7457825167aa44b2b7a3ba9c18aee4864293` | L-FAST；经用户/组织许可的文件交付，附同名`.receipt.json`；**不常规git提交** |
-| `STUDY4_V3_CHECKPOINT_INPUTS_FIX1.zip` / 完整冻结code/data/split/config、base/preflight引用，非base权重 | 21,883,474 | `8abe7e77caa557af32210a3d4df021b5edd577dce50a4e99e1a7c283dfddb091` | L-FAST；必须另交；含私有评估gold，与controller输入隔离 |
-| `STUDY4_V3_CP63_RECOVERY_TOOLS_V2.zip` / 七份恢复/bridge模块、metadata工具与BINDING | 13,913 | `efa5fc1ec9ec516e3eaf5d5ed5861424f26a7fe2dfc083905ee2671f8b02b01a` | L-FAST/L-V2；必须另交，不含receiver/preparer全依赖 |
-| `STUDY4_V3_CP63_LIVE_RECOVERY_AUDIT_V3.json` / 原始A100阻塞审计 | 2,860 | `27106ef02a7688db52297c2c1364d0103120cfa39fc81f4642648ca2260f4299` | L-FAST，附receipt；manifest只是选字段摘要，**不是原JSON同SHA副本** |
+| `checkpoint-0000063-export.zip` / adapter+heads+optimizer+scheduler+RNG+绑定，10个checksum成员 | 281,509,645 | `feeea0819fb3a521c76b6524d4dd7457825167aa44b2b7a3ba9c18aee4864293` | R；原字节；原receipt在R-DIAGNOSTICS；**非普通git大文件** |
+| `STUDY4_V3_CHECKPOINT_INPUTS_FIX1.zip` / 完整冻结code/data/split/config、base/preflight引用，非base权重 | 21,883,474 | `8abe7e77caa557af32210a3d4df021b5edd577dce50a4e99e1a7c283dfddb091` | R；原字节；含评估gold，与controller输入隔离 |
+| `STUDY4_V3_CP63_RECOVERY_TOOLS_V2.zip` / 七份恢复/bridge模块、metadata工具与BINDING | 13,913 | `efa5fc1ec9ec516e3eaf5d5ed5861424f26a7fe2dfc083905ee2671f8b02b01a` | R；保留历史原件；新cap对应的新TOOLS必须独立生成 |
+| `STUDY4_V3_CP63_PORTABLE_RECOVERY_SOURCE_V2.zip` / 恢复CLI、receiver/preparer与完整import闭包、测试、最短操作文档 | 273,077 | `e3f47af041ea63484092f01685fecf349ebee72dd56fe9c9de0cb681a724545b` | R；与冻结core独立 |
+| `STUDY4_V3_IMPLEMENTATION_SNAPSHOT_20261213_V2.zip` / 135份Python源码、后续阶段入口/测试/配置、vendor/scorer、任务/NPC资源 | 712,770 | `bf7dfce188c0547d43a8839adda5bf058c9db91d74fecefc12e467311d052ba3` | R；逐文件manifest；源码交付不代表GPU科研已完成 |
+| `STUDY4_V3_VERIFIED_DIAGNOSTICS_20261213_V2.zip` / CP35、4/8失败、V1错误→V2/V3纠正、原receipts、脱敏报告 | 22,584 | `5a656d2b13e6ea7297f668668c7fbc39e9ff73736e7dbfc1781d0950ffb184af` | R-DIAGNOSTICS；派生项记录原SHA与删除字段 |
+| `STUDY4_V3_PORTABILITY_VALIDATION_V2.json` / 独立解包CPU移植验收 | 2,395 | `385a60f067b225c6e19ce2bb74af147d4b400c50289dc00c4acdd9f778038200` | R；5 CLI、88测试、真实CP63组装、60任务/NPC/scorer |
+| `STUDY4_V3_RELEASE_MANIFEST_V2.json` / 资产及阶段覆盖矩阵 | 7,017 | `368b891c0eb0899591806d2486d14c984ca63079216e7dfbe5437bd347b140c1` | R；其candidate字段是准备时历史状态，实际发布核验见本文/companion manifest |
+| `SHA256SUMS` / 全部其余9项资产的SHA | 935 | `7598cf054314bb13cf9b08cc15353b8205e246d43d71a05ca2b975e1ff5da355` | R；包含原件、源码、许可与manifest |
+| `LICENSE-QWEN.txt` / 固定revision上游许可 | 11,343 | `832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e` | R独立资产及源码/诊断包；TribalBench MIT许可也已保留 |
+| `STUDY4_V3_CP63_LIVE_RECOVERY_AUDIT_V3.json` / 原始A100阻塞审计 | 2,860 | `27106ef02a7688db52297c2c1364d0103120cfa39fc81f4642648ca2260f4299` | R-DIAGNOSTICS，原件+receipt；companion选字段摘要不是同SHA副本 |
 | `COLAB_CP63_RESTORE_AND_AUDIT_V2_PRIVATE.py` / 旧电脑restore入口参考 | 46,856 | `2e8eb4cc63255a93a90113373295db957d5fafebdf8adf59205ec0e54bee7b56` | L-V2，含旧cap：**不得上传GitHub/粘贴公共日志；不可跨电脑照搬** |
 | `COLAB_CP63_RUNTIME_TRAIN_RESUME_V2_PRIVATE.py` / 旧电脑train入口参考 | 65,048 | `022540dcabb846a531b600c9dc88729000342b29bead07c188842cf936c4116c` | L-V2，含旧cap；同上。新电脑需重新绑定、产生不同SHA |
 | `checkpoint-0000070-export.zip.part` / 未完成证据，非恢复点 | 113,246,208 | `e4de5c0a563700352a40b0476c7e88c9a7dcd49640158eac192a5c70d39e30b7` | L-FAST；保留，不把它加到必需恢复下载，不删除/续传/覆盖 |
-| `model.safetensors` / 固定base大权重 | 3,087,467,144 | `dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee` | 当前仅C实际完整；本地旧384,827,392B partial不是base备份；**不上传GitHub** |
-| base其余7件 / license+config+tokenizer | 见manifest | 见manifest逐件hash | C；按许可迁移，或在明确获准的环境/host按固定revision恢复并全校验 |
-| 恢复 source templates / 非PRIVATE的 `.py` | 见manifest | 见manifest关键hash | L-SOURCE；当前未发布，须先经审查交付；不要把PRIVATE成品当模板 |
+| `model.safetensors` / 固定base大权重 | 3,087,467,144 | `dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee` | 曾在C完整核验；现runtime断开、可达性未知；本地旧partial不是备份；**未上传GitHub** |
+| base其余7件 / license+config+tokenizer | 见manifest | 见manifest逐件hash | LICENSE已在R；其余按既有实际许可恢复/迁移，不能假定临时C仍在 |
+| 恢复 source templates / 非PRIVATE的 `.py` | 见逐文件manifest | 见包内逐文件SHA | R源码包已交付；不要把PRIVATE成品当模板 |
 
-### owner 必须交付的最小材料与目标布局
+### 新电脑下载布局与无需返回旧电脑的范围
 
 在下一台电脑用户指定的专用目录建立以下布局（Windows示例用反斜杠；Linux等价路径自行设定）：
 
 ```text
 <handoff-root>\
-  artifacts\     CP63.zip + INPUTS.zip + TOOLS_V2.zip
-                 三份原始receipt + AUDIT_V1/V2/V3及其receipt
-  source\        冻结INPUTS解出的code\与data\，不要混入后加模块改变BINDING
-  recovery-src\  经审查的当前恢复源码及逐文件SHA清单（与冻结core独立）
+  artifacts\     Release的10个资产；诊断包含三份原receipt和AUDIT_V1/V2/V3
+  recovery-src\  portable recovery source解包目录，先读CP63_RELEASE_QUICKSTART.md
+  implementation\完整后续实现快照，与冻结core分离
+  new-workspace\ portable helper生成的新receiver、frozen与private-capsules
   dependencies\  获准来源提供的三个精确wheel + 可信发布hash/来源证明
   evidence\      本交接doc/manifest及新环境审计，不覆盖旧证据
-  new-receiver\  **全新**cap配置，仅本机私有；从已验证材料登记source
 ```
 
 必须取得的恢复源码至少包括 `checkpoint_receiver.py`、`prepare_fast_checkpoint_bridge.py`、
@@ -257,10 +272,12 @@ C5：when-only / when+whom / full 消融。若未达标就报告未支持的 cla
 `recovery_checkpoint_inventory.py`、`checkpoint_attempt_namespace.py`、
 `runtime_recovery.py`、`colab_artifact_restore.py`、相关bridge/async模块、
 `research/study4/validation_bridge.py`，以及它们的**完整本地相对import闭包**和相关测试。
-这份列表是获取清单，不冒充已测试的独立source ZIP；owner 尚须产出/审查该source bundle并给SHA。
-后续 GRPO/final 的未发布模块另行审查交付，不混入当前冻结 SFT source tree。
-原始 receipts 可能带本地元数据，私下迁移前检查；不把整个 session-state 交给陌生 agent。
-**没有源码闭包/三个恢复包/可信依赖时，诚实报告缺口，不声称“一份doc已可Run all”。**
+上述闭包已在portable source ZIP中实际独立验证；后续GRPO/final模块也已在implementation ZIP交付。
+完整包还含保留license的vendor/scorer、原60任务/scenarios和最小NPC上下文派生件；
+后者只保留两份不改字节的NPC源码，`R1_CONTEXT_DERIVATION.json`记录原/新archive及member SHA，
+不混入R1旧API/预算日志，不冒充完整R1 context。旧成本估计/旧训练命令不在本次运行入口范围。
+不把整个session-state或脏checkout交给下一agent。**剩余外部条件是合规精确依赖/base、
+实际GPU/浏览器权限与未通过的研究门，不是缺失63步checkpoint或未交付的恢复源码。**
 
 Windows落地核验示例（只读，不访问网络）：
 
@@ -322,18 +339,19 @@ Git可能自动转换LF/CRLF；Git spec blob与冻结Windows快照已分别列ha
 1. **`127.0.0.1` 是运行浏览器那台电脑，不是云runtime，也不是原电脑。**
    浏览器/本地receiver必须在可批准互通的同一环境；远程GPU不能假装看到原C盘或原loopback。
    不把服务改绑0.0.0.0、公网隧道或代理来凑通路。
-2. 获取/校验缺失恢复源码后，用现有
-   `python -m research.study4.v3.prepare_fast_checkpoint_bridge --root <new-receiver>`
-   生成**新**capability；该命令还生成 benchmark PRIVATE cell，但本次不要顺手运行benchmark。
+2. 解压Release的portable recovery source，在其中运行
+   `python -m research.study4.v3.portable_cp63_handoff prepare --assets <artifacts> --workspace <全新目录>`。
+   它已在独立目录实际组装CP63，生成**新**capability；benchmark PRIVATE cell不需运行。
    配置保持18820、4MiB chunk、6MiB body、CORS Max-Age300、loopback、合法Colab origin，
-   按现有receipt验证逻辑登记已迁移三source为完整文件。
+   它仅将已核验CP63与INPUTS登记为新本地copy/fsync receipts，preparer再生成新TOOLS。
+   **不能先把原始TOOLS塞进新receiver再build**，新绑定与原件同名会发生正确的collision拒绝。
    禁止复制旧`CONFIG_LOCAL_ONLY.json`/cap，禁止把其内容写入GitHub或聊天。
 3. 模块server入口为
    `python -m research.study4.v3.checkpoint_receiver --root <new-receiver>`，
    最多24h。先probe避免重复启动，启动后health**及认证**source-info/source-chunk都核验；
    health不能替代CP63/INPUTS/TOOLS真实SHA验证。过期/重启不恢复pending。
-4. 现有`prepare_cp63_runtime_recovery`将最高完整点固定为63；在独立scratch恢复源码位置
-   用`--receiver / --original / --output`生成新电脑绑定的PRIVATE cells。
+4. portable helper已调用现有`prepare_cp63_runtime_recovery`，最高完整点固定为63，
+   新PRIVATE cells路径见`LOCAL_PREPARATION.json`；不必再手动重复build。
    `--original`目录须有INPUTS原件+有效receipt。**不要把preparer加进冻结core目录再训练**：
    `sft.source_hashes()`会绑定该目录所有.py，额外文件也会改变绑定。
    新cap/时间/receipt必然产生新private-cell与可能新TOOLS归档SHA；
@@ -376,7 +394,9 @@ Git可能自动转换LF/CRLF；Git spec blob与冻结Windows快照已分别列ha
 
 Sanity成功后按原入口从固定base分别训练SFT seeds41/42/43，不把sanity过拟合checkpoint
 偷当正式训练已完成；全部SFT门通过后才能走同seed GRPO。
-先审查/迁移后加未发布源码，GPU上验证GRPO梯度、KL、存取恢复与内存，再运行既定预算。
+后加源码已交付；先在独立extension接好实际CP63 sanity RESULT路径：
+现有`make_stage_extension.py`只改写旧`envrestore1`，**尚未接好CP63 V2路径**，不能直接Run all。
+保持冻结core不变，跑相关CPU契约；GPU上验证GRPO梯度、KL、存取恢复与内存，再运行既定预算。
 本地stub训练到真实LLM executor/NPC评估存在domain gap，必须报告。
 最终eval须补齐sequential公平baseline及其协议、独立API预算、冻结/once-only admission；
 不能因为controller能运行就调用付费executor或“连通性probe”。
@@ -400,7 +420,8 @@ Sanity成功后按原入口从固定base分别训练SFT seeds41/42/43，不把sa
 
 ## 9. 这份 GitHub 交接完成与训练完成是两件事
 
-交接发布的成功条件是：doc + 脱敏manifest已在明确GitHub分支/commit可读，
-且内容诚实列出尚未上传的训练源码、281MB CP63和本地恢复包的获取缺口。
-**它不等于大artifact已迁移、依赖已恢复、sanity已通过或论文claim已成立。**
-下一位 AI 应从第7节步骤A开始，首先回复材料核验与合规环境结论，不直接运行整本notebook。
+本次实际完成：上述10项Release资产已公开可读、逐项重新下载且字节数/SHA完全相同；
+原CP63/INPUTS/TOOLS原字节、独立恢复闭包、后续实现/资源、重要失败证据均已交付。
+独立目录实测5个CLI、真实CP63 CPU组装、全部88项v3测试及60任务/NPC/scorer资源加载。
+**这不等于依赖已恢复、sanity已通过、GPU GRPO/final已完成或论文claim已成立。**
+下一位AI先按quickstart下载核验和生成新私有恢复身份，再执行第7节；不直接运行整本notebook。

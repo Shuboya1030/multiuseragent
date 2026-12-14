@@ -1,6 +1,6 @@
 {
-  "schema": "study4-v3-public-handoff-manifest-1",
-  "as_of": "2026-12-13",
+  "schema": "study4-v3-public-handoff-manifest-2",
+  "as_of": "2026-12-14T00:16:49.026767+00:00",
   "repository": "Shuboya1030/multiuseragent",
   "repository_visibility_verified": "PUBLIC",
   "branch": "shuyazong-microsoft-study4-controller",
@@ -8,7 +8,38 @@
   "original_notebook_location": "Request original notebook URL privately from owner; no URL/ID in public handoff",
   "notebook_access": "Owner Google permissions required; never make public or Run all; browser model cell numbers are ephemeral",
   "implementation_commit": null,
-  "implementation_status": "Uncommitted local implementation; frozen SFT core in INPUTS, later recovery/GRPO/final modules not published by this documentation handoff.",
+  "implementation_status": "Reviewed source snapshots are published Release assets with per-member manifests; frozen SFT core stays in original INPUTS. Snapshot source is not falsely attributed to the documentation/tag commit.",
+  "release": {
+    "url": "https://github.com/Shuboya1030/multiuseragent/releases/tag/study4-v3-cp63-handoff-20261213",
+    "tag_target_commit": "42e4e7242d4706f4d467e185b6c1fd3c4b0b822e",
+    "verified_push_identity": "Shuboya1030",
+    "actual_download_verified_at_utc": "2026-12-14T00:16:49.026767+00:00",
+    "all_10_assets_downloaded_bytes_and_sha256_identical": true,
+    "asset_manifest": "STUDY4_V3_RELEASE_MANIFEST_V2.json",
+    "asset_manifest_sha256": "368b891c0eb0899591806d2486d14c984ca63079216e7dfbe5437bd347b140c1",
+    "SHA256SUMS_sha256": "7598cf054314bb13cf9b08cc15353b8205e246d43d71a05ca2b975e1ff5da355",
+    "recovery_source": {
+      "name": "STUDY4_V3_CP63_PORTABLE_RECOVERY_SOURCE_V2.zip",
+      "bytes": 273077,
+      "sha256": "e3f47af041ea63484092f01685fecf349ebee72dd56fe9c9de0cb681a724545b"
+    },
+    "implementation_snapshot": {
+      "name": "STUDY4_V3_IMPLEMENTATION_SNAPSHOT_20261213_V2.zip",
+      "bytes": 712770,
+      "sha256": "bf7dfce188c0547d43a8839adda5bf058c9db91d74fecefc12e467311d052ba3",
+      "python_source_files": 135,
+      "CPU_unittests_passed": 88,
+      "R1_exposed_task_cases_loaded": 60,
+      "frozen_NPC_policy_and_vendor_scorer_loaded": true
+    },
+    "diagnostics": {
+      "name": "STUDY4_V3_VERIFIED_DIAGNOSTICS_20261213_V2.zip",
+      "bytes": 22584,
+      "sha256": "5a656d2b13e6ea7297f668668c7fbc39e9ff73736e7dbfc1781d0950ffb184af"
+    },
+    "source_snapshot_docs_are_chronological_prepublication_copies": true,
+    "private_cells_credentials_base_weights_not_published": true
+  },
   "highest_verified_checkpoint": {
     "mode": "sanity",
     "seed": 41,
@@ -20,10 +51,12 @@
     "formal_SFT_GRPO_final_completed": false
   },
   "locations": {
-    "G": "GitHub exact spec commit or this handoff publication, not a complete training release",
-    "L-FAST": "Original owner session dedicated fast receiver artifact directory; local only",
+    "G": "GitHub exact spec commit or this handoff publication",
+    "R": "Public GitHub Release; all 10 assets actually re-downloaded and byte/SHA verified",
+    "R-DIAGNOSTICS": "Release diagnostics ZIP reports/ and original-receipts/",
+    "L-FAST": "Historical original local fast receiver directory; required complete artifacts now also in Release",
     "L-V2": "Original owner CP63 native GPU recovery V2 artifact directory; local only",
-    "L-SOURCE": "Original owner isolated checkout, local uncommitted source",
+    "L-SOURCE": "Historical original isolated-checkout source identity; reviewed complete snapshots now in Release",
     "C": "Temporary Colab /content; not durable"
   },
   "artifacts": [
@@ -39,16 +72,16 @@
       "name": "checkpoint-0000063-export.zip",
       "bytes": 281509645,
       "sha256": "feeea0819fb3a521c76b6524d4dd7457825167aa44b2b7a3ba9c18aee4864293",
-      "location": "L-FAST",
-      "transfer": "Approved private file transfer plus original receipt, verify whole archive and all 10 checksum members",
+      "location": "R",
+      "transfer": "Original bytes in Release; original receipt in diagnostics ZIP; verify whole archive and all 10 checksum members",
       "publish_to_git": false
     },
     {
       "name": "STUDY4_V3_CHECKPOINT_INPUTS_FIX1.zip",
       "bytes": 21883474,
       "sha256": "8abe7e77caa557af32210a3d4df021b5edd577dce50a4e99e1a7c283dfddb091",
-      "location": "L-FAST",
-      "transfer": "Approved file transfer plus original receipt; preserve code/data/base_reference namespaces",
+      "location": "R",
+      "transfer": "Original Release ZIP plus receipt in diagnostics; preserve code/data/base_reference namespaces",
       "contains_base_model_bytes": false,
       "archive_file_entries": 135,
       "receiver_and_preparer_included": false,
@@ -58,28 +91,28 @@
       "name": "STUDY4_V3_CP63_RECOVERY_TOOLS_V2.zip",
       "bytes": 13913,
       "sha256": "efa5fc1ec9ec516e3eaf5d5ed5861424f26a7fe2dfc083905ee2671f8b02b01a",
-      "location": "L-FAST",
-      "transfer": "Approved file transfer plus original receipt; current bytes, regenerated bindings produce new identity"
+      "location": "R",
+      "transfer": "Original Release ZIP plus receipt in diagnostics; regenerated bindings produce new identity, never pre-seed original TOOLS into new receiver before build"
     },
     {
       "name": "STUDY4_V3_CP63_LIVE_RECOVERY_AUDIT_V1.json",
       "bytes": 2357,
       "sha256": "d72031dc836358f047f06f1dd7f76df36c4b2e3b6062380bb38ce719eadb4b5a",
-      "location": "L-FAST",
+      "location": "R-DIAGNOSTICS",
       "status": "Preserve erroneous original T4 BF16 emulation audit; never use for admission"
     },
     {
       "name": "STUDY4_V3_CP63_LIVE_RECOVERY_AUDIT_V2.json",
       "bytes": 2799,
       "sha256": "bad26f72a51a431e7baf82e948872869509940740093f14d6a74e34f622028af",
-      "location": "L-FAST",
+      "location": "R-DIAGNOSTICS",
       "status": "Corrected native-only T4 audit, blocked"
     },
     {
       "name": "STUDY4_V3_CP63_LIVE_RECOVERY_AUDIT_V3.json",
       "bytes": 2860,
       "sha256": "27106ef02a7688db52297c2c1364d0103120cfa39fc81f4642648ca2260f4299",
-      "location": "L-FAST",
+      "location": "R-DIAGNOSTICS",
       "status": "Actual A100 native-only full restore audit; three version mismatches plus optional torchao; blocked",
       "summary_below_is_not_original_byte_copy": true
     },
@@ -117,7 +150,7 @@
     "bytes": 15124,
     "sha256": "b90c5fc4e43bf433f34982b7cd4403bdd5bcce6ac945b6ffd1a008765f160831",
     "line_endings": "CRLF; normalize to LF only for text-equivalence comparison, never to bypass frozen archive hashes",
-    "location": "L-FAST"
+    "location": "R: original INPUTS ZIP"
   },
   "frozen_locks": {
     "DATA_LOCK.json": "e7bc6186e36f01e84f762533cb619666bd362f8e59ff962ffab19b68499cd14f",
@@ -237,23 +270,23 @@
     "GPU_scope": "Existing Colab credits L4/A100 only, no extra credit purchase",
     "new_API_budget_approved": false,
     "R1_budget_reuse": false,
-    "publish_scope": "Handoff Markdown and sanitized small manifest only; no private cells/capabilities/checkpoints/weights"
+    "publish_scope": "User-authorized CP63, original INPUTS/TOOLS, reviewed portable/full implementation snapshots, licenses and diagnostics in GitHub Release; no credentials/private cells/notebook IDs/old partials/base weights"
   },
   "resource_lifetime": {
-    "last_coordinator_observation_2026_12_13": "A100 connected, no training active, idle may consume existing credits",
+    "earlier_observation_2026_12_13": "A100 connected, no training active, idle may consume existing credits",
+    "latest_coordinator_observation": "Browser subsequently disconnected; GPU and temporary /content availability unknown; do not allocate GPU merely to inspect artifacts",
     "original_receiver_expected_deadline": "2026-12-14 around 13:42 PST; at most 24h, may terminate earlier",
     "survival_guaranteed": false,
     "new_computer_must_generate_new_capability_and_receiver": true,
     "do_not_delete_existing_runtime_without_authorization": true
   },
   "unresolved": [
-    "Owner must deliver three recovery archives and original receipts by an approved channel",
-    "Owner must deliver reviewed non-private recovery source import closure with per-file hashes",
     "Exact three dependency wheels plus trusted source digests and complete dependency-marker preflight",
+    "Fixed base eight files must be legally restored/migrated; no assumption disconnected Colab still retains them",
     "New-machine capability, receiver, receipt bindings and explicit attempt collision handling",
     "New V4-or-later native-only compatible audit before any update",
     "Actual sanity success, all three SFT gates, real GRPO validation/training",
     "Learned sequential baseline and fair frozen final protocol plus independent API budget",
-    "Later uncommitted GRPO/final modules are not included in frozen INPUTS"
+    "CP63 sanity RESULT path must be connected in separate stage extension; current make_stage_extension covers only legacy envrestore1, not CP63 V2"
   ]
 }
